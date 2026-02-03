@@ -202,7 +202,6 @@
                 margin-top: 30px;
                 gap: 15px;
                 flex-direction: column;
-                width: 100%;
                 align-items: center;
             }
 
@@ -330,7 +329,7 @@
         </div>
 
         <div class="success-message" id="successMessage">
-            🎉 I'm the happiest person alive! I love you so much! 🎉
+            🎉 I'm the happiest person alive! I love you so much! An email draft will open shortly. 🎉
         </div>
     </div>
 
@@ -363,6 +362,29 @@
             // Create confetti
             createConfetti();
             createFallingHearts();
+
+            // Open user's mail client with a prefilled message to notify the proposer
+            const to = 'emereonyepeter@gmail.com';
+            const subject = encodeURIComponent('She said YES! 🎉');
+            const body = encodeURIComponent("Hi,\n\nI just accepted your Valentine proposal! 💕\n\nLove,\nCynthia");
+            const mailto = `mailto:${to}?subject=${subject}&body=${body}`;
+
+            // Attempt to open the default mail client (this will open an email draft)
+            window.location.href = mailto;
+
+            // Fallback: if mail client doesn't open, copy a ready-to-send message to clipboard
+            setTimeout(() => {
+                const fallbackText = `To: ${to}\nSubject: She said YES! 🎉\n\nI just accepted your Valentine proposal! 💕\n\nLove,\nCynthia`;
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(fallbackText).then(() => {
+                        successMessage.textContent += ' (An email draft was opened; message also copied to clipboard as a fallback.)';
+                    }).catch(() => {
+                        successMessage.textContent += ' (An email draft was opened. If not, please email emereonyepeter@gmail.com.)';
+                    });
+                } else {
+                    successMessage.textContent += ' (An email draft was opened. If not, please email emereonyepeter@gmail.com.)';
+                }
+            }, 500);
         }
 
         function noClicked() {
